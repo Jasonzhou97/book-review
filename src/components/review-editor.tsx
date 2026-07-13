@@ -6,6 +6,7 @@ import { updateBookReviewAction } from "@/app/actions";
 import { useAutosave } from "@/lib/use-autosave";
 import { MarkdownField } from "@/components/markdown-field";
 import { SaveIndicator } from "@/components/save-indicator";
+import { AiAssist } from "@/components/ai-assist";
 import { Button } from "@/components/ui/button";
 
 const TEMPLATE = `## ⭐ Overall Rating
@@ -30,9 +31,13 @@ const TEMPLATE = `## ⭐ Overall Rating
 export function ReviewEditor({
   slug,
   review,
+  bookTitle,
+  bookAuthor,
 }: {
   slug: string;
   review: string;
+  bookTitle: string;
+  bookAuthor?: string;
 }) {
   const [value, setValue] = React.useState(review);
   const { push, state } = useAutosave<string>((v) =>
@@ -48,7 +53,16 @@ export function ReviewEditor({
     <div>
       <div className="mb-3 flex items-center justify-between">
         <h2 className="font-serif text-xl font-semibold">Overall review</h2>
-        <SaveIndicator state={state} />
+        <div className="flex items-center gap-2">
+          <SaveIndicator state={state} />
+          <AiAssist
+            scope="book"
+            bookTitle={bookTitle}
+            bookAuthor={bookAuthor}
+            getContent={() => value}
+            onApply={update}
+          />
+        </div>
       </div>
 
       {value.trim() ? (

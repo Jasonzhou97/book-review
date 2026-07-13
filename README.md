@@ -62,10 +62,21 @@ tags: [churchill, formative years]
 - **Book pages** — Editable cover/rating/status/tags, an overall-review notebook, and
   collapsible, drag-to-reorder chapter reviews with eight structured sections each.
 - **Knowledge graph** — Books auto-connected by shared themes plus links you draw yourself.
+- **AI assist** (optional) — an ✨ button on each chapter and on the overall review that uses Claude to **Improve** (fix grammar and clarity while preserving your voice, structure, and meaning) or **Summarize** your notes. Requires a Claude API key — see below.
 - **Command palette** — `⌘K` (or `Ctrl+K`) to search everything and jump anywhere. `⌘N` for a new book.
 - **Autosave** — Every edit saves to disk automatically as you type.
 - **Export** — Any book to Markdown, JSON, or PDF (print).
 - **Light & dark mode**, responsive, keyboard-friendly, distraction-free.
+
+## AI assist (optional)
+
+The ✨ **AI assist** buttons call the Claude API directly from your machine. To enable them:
+
+1. Copy `.env.local.example` to `.env.local`.
+2. Add your key: `ANTHROPIC_API_KEY=sk-ant-...` (get one at [console.anthropic.com](https://console.anthropic.com/settings/keys)).
+3. Restart the app (`npm run dev`).
+
+Defaults to `claude-opus-4-8`; set `ANTHROPIC_MODEL` (e.g. `claude-sonnet-5` or `claude-haiku-4-5`) to use a cheaper/faster model. **Improve** rewrites in place (your notes are plain Markdown, so nothing is unrecoverable); **Summarize** is copy-only. The feature is entirely optional — the app works fully without a key.
 
 ## Keyboard shortcuts
 

@@ -12,9 +12,13 @@ import { Button } from "@/components/ui/button";
 export function ChapterList({
   slug,
   chapters: initial,
+  bookTitle,
+  bookAuthor,
 }: {
   slug: string;
   chapters: Chapter[];
+  bookTitle: string;
+  bookAuthor?: string;
 }) {
   const router = useRouter();
   const [chapters, setChapters] = React.useState(initial);
@@ -70,6 +74,8 @@ export function ChapterList({
               key={chapter.id}
               chapter={chapter}
               slug={slug}
+              bookTitle={bookTitle}
+              bookAuthor={bookAuthor}
               onDragEnd={() => commitOrder(chapters)}
               onDeleted={() => router.refresh()}
             />
@@ -95,11 +101,15 @@ export function ChapterList({
 function ChapterItem({
   chapter,
   slug,
+  bookTitle,
+  bookAuthor,
   onDragEnd,
   onDeleted,
 }: {
   chapter: Chapter;
   slug: string;
+  bookTitle: string;
+  bookAuthor?: string;
   onDragEnd: () => void;
   onDeleted: () => void;
 }) {
@@ -114,6 +124,8 @@ function ChapterItem({
       <ChapterEditor
         slug={slug}
         chapter={chapter}
+        bookTitle={bookTitle}
+        bookAuthor={bookAuthor}
         onDeleted={onDeleted}
         dragHandleProps={{
           onPointerDown: (e) => controls.start(e),

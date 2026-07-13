@@ -14,7 +14,9 @@ import {
   ChapterSections,
 } from "@/lib/types";
 import { updateChapterAction, deleteChapterAction } from "@/app/actions";
+import { sectionsToMarkdown, markdownToSections } from "@/lib/markdown";
 import { useAutosave } from "@/lib/use-autosave";
+import { AiAssist } from "@/components/ai-assist";
 import { MarkdownField } from "@/components/markdown-field";
 import { SaveIndicator } from "@/components/save-indicator";
 import { DifficultyDots, TagInput } from "@/components/tag-input";
@@ -23,11 +25,15 @@ import { cn } from "@/lib/utils";
 export function ChapterEditor({
   slug,
   chapter,
+  bookTitle,
+  bookAuthor,
   dragHandleProps,
   onDeleted,
 }: {
   slug: string;
   chapter: Chapter;
+  bookTitle: string;
+  bookAuthor?: string;
   dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
   onDeleted: () => void;
 }) {
@@ -71,6 +77,13 @@ export function ChapterEditor({
     save({ sections: next });
   };
 
+  const applyAiResult = (markdown: string) => {
+    const next = markdownToSections(markdown);
+    setSections(next);
+    setOpen(true);
+    save({ sections: next });
+  };
+
   return (
     <div
       id={chapter.id}
@@ -107,6 +120,16 @@ export function ChapterEditor({
         </button>
 
         <SaveIndicator state={state} />
+        <AiAssist
+          scope="chapter"
+          bookTitle={bookTitle}
+          bookAuthor={bookAuthor}
+          chapterTitle={title || `Chapter ${chapter.number}`}
+          sectioned
+          size="icon"
+          getContent={() => sectionsToMarkdown(sections)}
+          onApply={applyAiResult}
+        />
         <ChapterMenu
           onDelete={async () => {
             await deleteChapterAction(slug, chapter.id);

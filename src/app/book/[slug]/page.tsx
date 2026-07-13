@@ -37,7 +37,12 @@ export default async function BookPage({
       <div className="mt-10 grid gap-10 xl:grid-cols-[1fr_200px]">
         <div className="min-w-0 space-y-12">
           <section id="overview" className="scroll-mt-20">
-            <ReviewEditor slug={book.slug} review={book.review} />
+            <ReviewEditor
+              slug={book.slug}
+              review={book.review}
+              bookTitle={book.title}
+              bookAuthor={book.author}
+            />
           </section>
 
           <section id="chapters" className="scroll-mt-20">
@@ -50,7 +55,12 @@ export default async function BookPage({
                 {book.chapters.length}
               </span>
             </div>
-            <ChapterList slug={book.slug} chapters={book.chapters} />
+            <ChapterList
+              slug={book.slug}
+              chapters={book.chapters}
+              bookTitle={book.title}
+              bookAuthor={book.author}
+            />
           </section>
 
           <section id="connections" className="scroll-mt-20">

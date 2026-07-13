@@ -13,6 +13,7 @@ import {
   updateChapter as _updateChapter,
 } from "@/lib/storage";
 import { searchLibrary } from "@/lib/search";
+import { runAiAssist, AiInput, AiResult } from "@/lib/ai";
 import { BookMeta, Chapter, SearchHit } from "@/lib/types";
 
 export async function createBookAction(
@@ -85,4 +86,8 @@ export async function reorderChaptersAction(slug: string, orderedIds: string[]) 
 
 export async function searchAction(query: string): Promise<SearchHit[]> {
   return searchLibrary(query);
+}
+
+export async function aiAssistAction(input: AiInput): Promise<AiResult> {
+  return runAiAssist(input);
 }
