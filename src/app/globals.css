@@ -1,0 +1,177 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Inter", "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+
+  --radius: 0.75rem;
+
+  /* Light — warm paper */
+  --background: 40 30% 98%;
+  --foreground: 30 8% 14%;
+  --subtle: 40 20% 95%;
+  --card: 0 0% 100%;
+  --card-foreground: 30 8% 14%;
+  --muted: 40 14% 93%;
+  --muted-foreground: 34 6% 45%;
+  --accent: 24 12% 92%;
+  --accent-foreground: 30 8% 18%;
+  --primary: 22 78% 52%;
+  --primary-foreground: 40 40% 99%;
+  --border: 36 16% 89%;
+  --input: 36 16% 88%;
+  --ring: 22 78% 52%;
+}
+
+.dark {
+  /* Dark — deep ink */
+  --background: 24 8% 8%;
+  --foreground: 40 14% 90%;
+  --subtle: 24 7% 11%;
+  --card: 24 8% 11%;
+  --card-foreground: 40 14% 90%;
+  --muted: 24 6% 16%;
+  --muted-foreground: 36 6% 60%;
+  --accent: 24 6% 18%;
+  --accent-foreground: 40 14% 90%;
+  --primary: 24 84% 58%;
+  --primary-foreground: 24 20% 10%;
+  --border: 24 6% 18%;
+  --input: 24 6% 20%;
+  --ring: 24 84% 58%;
+}
+
+* {
+  border-color: hsl(var(--border));
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: hsl(var(--background));
+  color: hsl(var(--foreground));
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* Thin, quiet scrollbars */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--border));
+  border-radius: 999px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background-color: hsl(var(--muted-foreground) / 0.5);
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Selection */
+::selection {
+  background-color: hsl(var(--primary) / 0.2);
+}
+
+/* Prose tuning for the reading view */
+.prose-notebook {
+  --tw-prose-body: hsl(var(--foreground));
+  --tw-prose-headings: hsl(var(--foreground));
+  --tw-prose-bold: hsl(var(--foreground));
+  --tw-prose-links: hsl(var(--primary));
+  --tw-prose-quotes: hsl(var(--muted-foreground));
+  --tw-prose-quote-borders: hsl(var(--primary) / 0.4);
+  --tw-prose-bullets: hsl(var(--muted-foreground));
+  --tw-prose-counters: hsl(var(--muted-foreground));
+  --tw-prose-code: hsl(var(--foreground));
+  --tw-prose-hr: hsl(var(--border));
+  --tw-prose-th-borders: hsl(var(--border));
+  --tw-prose-td-borders: hsl(var(--border));
+}
+
+.prose-notebook :where(mark) {
+  background-color: hsl(48 96% 60% / 0.35);
+  color: inherit;
+  padding: 0.05em 0.2em;
+  border-radius: 0.2em;
+}
+.dark .prose-notebook :where(mark) {
+  background-color: hsl(48 96% 55% / 0.28);
+}
+
+.prose-notebook :where(blockquote) {
+  font-style: normal;
+  quotes: none;
+  background: hsl(var(--muted) / 0.5);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.35rem 1rem;
+}
+.prose-notebook :where(blockquote p:first-of-type)::before,
+.prose-notebook :where(blockquote p:last-of-type)::after {
+  content: "";
+}
+
+.prose-notebook :where(code):not(pre code) {
+  background: hsl(var(--muted));
+  padding: 0.15em 0.4em;
+  border-radius: 0.35em;
+  font-size: 0.85em;
+  font-weight: 500;
+}
+.prose-notebook :where(code):not(pre code)::before,
+.prose-notebook :where(code):not(pre code)::after {
+  content: "";
+}
+
+/* Grain-free focus outlines */
+.focus-ring:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+@media print {
+  header,
+  aside,
+  nav {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .lg\:pl-60 {
+    padding-left: 0 !important;
+  }
+  textarea {
+    border: none !important;
+  }
+}
+
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--foreground) / 0.04),
+    transparent
+  );
+  animation: shimmer 1.5s infinite;
+}

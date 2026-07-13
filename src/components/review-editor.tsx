@@ -1,0 +1,81 @@
+"use client";
+
+import * as React from "react";
+import { Sparkles } from "lucide-react";
+import { updateBookReviewAction } from "@/app/actions";
+import { useAutosave } from "@/lib/use-autosave";
+import { MarkdownField } from "@/components/markdown-field";
+import { SaveIndicator } from "@/components/save-indicator";
+import { Button } from "@/components/ui/button";
+
+const TEMPLATE = `## ⭐ Overall Rating
+
+## 📖 Summary
+
+## 💡 Biggest Lessons
+
+## 🧠 Ideas That Changed My Thinking
+
+## ✍️ Favorite Quotes
+
+## ❌ Things I Disagree With
+
+## 🚀 Actionable Takeaways
+
+## 🎯 Who Should Read This
+
+## 📅 Would I Re-read It?
+`;
+
+export function ReviewEditor({
+  slug,
+  review,
+}: {
+  slug: string;
+  review: string;
+}) {
+  const [value, setValue] = React.useState(review);
+  const { push, state } = useAutosave<string>((v) =>
+    updateBookReviewAction(slug, v),
+  );
+
+  const update = (v: string) => {
+    setValue(v);
+    push(v);
+  };
+
+  return (
+    <div>
+      <div className="mb-3 flex items-center justify-between">
+        <h2 className="font-serif text-xl font-semibold">Overall review</h2>
+        <SaveIndicator state={state} />
+      </div>
+
+      {value.trim() ? (
+        <MarkdownField
+          value={value}
+          onChange={update}
+          minRows={6}
+          serif
+          placeholder="Write your overall thoughts…"
+        />
+      ) : (
+        <div className="rounded-xl border border-dashed border-border bg-card/40 p-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            Capture your big-picture take on the book — summary, biggest
+            lessons, favorite quotes, and whether you&apos;d re-read it.
+          </p>
+          <div className="mt-4 flex justify-center gap-2">
+            <Button variant="secondary" onClick={() => update(" ")}>
+              Start writing
+            </Button>
+            <Button variant="primary" onClick={() => update(TEMPLATE)}>
+              <Sparkles className="h-4 w-4" />
+              Use review template
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
