@@ -2,7 +2,11 @@ import "server-only";
 import fs from "fs/promises";
 import path from "path";
 import { google } from "googleapis";
-import type { OAuth2Client } from "google-auth-library";
+
+// Derive the client type from the google namespace itself. Importing OAuthClient
+// directly from "google-auth-library" resolves to a different nominal copy than
+// the one googleapis returns, which TypeScript rejects.
+type OAuthClient = InstanceType<typeof google.auth.OAuth2>;
 
 /**
  * Local-first Google Drive sync.
@@ -44,7 +48,7 @@ function redirectUri(): string {
   );
 }
 
-function baseClient(): OAuth2Client {
+function baseClient(): OAuthClient {
   return new google.auth.OAuth2(
     process.env.GOOGLE_CLIENT_ID,
     process.env.GOOGLE_CLIENT_SECRET,
@@ -130,7 +134,7 @@ export async function disconnect(): Promise<void> {
   await fs.rm(TOKEN_PATH, { force: true });
 }
 
-async function authedClient(store: TokenStore): Promise<OAuth2Client> {
+async function authedClient(store: TokenStore): Promise<OAuthClient> {
   const client = baseClient();
   client.setCredentials({ refresh_token: store.refreshToken });
   return client;
