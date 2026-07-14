@@ -66,6 +66,7 @@ tags: [churchill, formative years]
 - **Command palette** — `⌘K` (or `Ctrl+K`) to search everything and jump anywhere. `⌘N` for a new book.
 - **Autosave** — Every edit saves to disk automatically as you type.
 - **Export** — Any book to Markdown, JSON, or PDF (print).
+- **Sync to Google Drive** (optional) — a per-book button that uploads the review as Markdown to a folder in your own Drive; re-syncing overwrites the same file instead of duplicating it. Requires a one-time Google OAuth setup — see below.
 - **Light & dark mode**, responsive, keyboard-friendly, distraction-free.
 
 ## AI assist (optional)
@@ -77,6 +78,23 @@ The ✨ **AI assist** buttons call the Claude API directly from your machine. To
 3. Restart the app (`npm run dev`).
 
 Defaults to `claude-opus-4-8`; set `ANTHROPIC_MODEL` (e.g. `claude-sonnet-5` or `claude-haiku-4-5`) to use a cheaper/faster model. **Improve** rewrites in place (your notes are plain Markdown, so nothing is unrecoverable); **Summarize** is copy-only. The feature is entirely optional — the app works fully without a key.
+
+## Google Drive sync (optional)
+
+The per-book ☁️ **Drive** button uploads a book's review (as a `.md` file) into a folder in **your own** Google Drive. It uses OAuth with the least-privilege `drive.file` scope — the app can only see and manage files it creates, never the rest of your Drive. Re-syncing a book overwrites its existing file (matched by a private tag on the file), so you never get duplicates.
+
+One-time setup:
+
+1. In the [Google Cloud Console](https://console.cloud.google.com/apis/library/drive.googleapis.com), create a project and **enable the Google Drive API**.
+2. Under **Credentials → Create credentials → OAuth client ID**, pick **Web application** and add the redirect URI `http://localhost:3000/api/google/callback`.
+3. Put the client ID and secret in `.env.local`:
+   ```
+   GOOGLE_CLIENT_ID=...
+   GOOGLE_CLIENT_SECRET=...
+   ```
+4. Restart the app, open any book, and click **Drive → Connect Google Drive**.
+
+Your refresh token is stored locally in a gitignored `.google-drive.json`. Click **Disconnect** (or delete that file) to revoke. Change the target folder name with `GOOGLE_DRIVE_FOLDER`.
 
 ## Keyboard shortcuts
 

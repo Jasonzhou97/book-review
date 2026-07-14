@@ -3,7 +3,8 @@
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Download, FileJson, FileText } from "lucide-react";
-import { Book, CHAPTER_SECTIONS } from "@/lib/types";
+import { Book } from "@/lib/types";
+import { bookToMarkdown } from "@/lib/book-markdown";
 import { Button } from "@/components/ui/button";
 
 function download(filename: string, content: string, type: string) {
@@ -14,30 +15,6 @@ function download(filename: string, content: string, type: string) {
   a.download = filename;
   a.click();
   URL.revokeObjectURL(url);
-}
-
-function bookToMarkdown(book: Book): string {
-  const lines: string[] = [];
-  lines.push(`# ${book.title}`);
-  if (book.author) lines.push(`*by ${book.author}*`);
-  lines.push("");
-  const meta = [
-    book.rating ? `**Rating:** ${book.rating}/5` : "",
-    `**Status:** ${book.status}`,
-    book.tags.length ? `**Tags:** ${book.tags.join(", ")}` : "",
-  ].filter(Boolean);
-  if (meta.length) lines.push(meta.join(" · "), "");
-  if (book.review.trim()) {
-    lines.push("## Overall Review", "", book.review, "");
-  }
-  for (const c of book.chapters) {
-    lines.push(`## Chapter ${c.number}${c.title ? `: ${c.title}` : ""}`, "");
-    for (const def of CHAPTER_SECTIONS) {
-      const v = c.sections[def.key]?.trim();
-      if (v) lines.push(`### ${def.icon} ${def.label}`, "", v, "");
-    }
-  }
-  return lines.join("\n");
 }
 
 export function ExportMenu({ book }: { book: Book }) {

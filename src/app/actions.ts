@@ -7,6 +7,7 @@ import {
   createBook as _createBook,
   deleteBook as _deleteBook,
   deleteChapter as _deleteChapter,
+  getBook as _getBook,
   reorderChapters as _reorderChapters,
   updateBookMeta as _updateBookMeta,
   updateBookReview as _updateBookReview,
@@ -14,6 +15,13 @@ import {
 } from "@/lib/storage";
 import { searchLibrary } from "@/lib/search";
 import { runAiAssist, AiInput, AiResult } from "@/lib/ai";
+import { bookToMarkdown } from "@/lib/book-markdown";
+import {
+  getStatus,
+  syncBook,
+  DriveStatus,
+  SyncResult,
+} from "@/lib/google-drive";
 import { BookMeta, Chapter, SearchHit } from "@/lib/types";
 
 export async function createBookAction(
@@ -90,4 +98,19 @@ export async function searchAction(query: string): Promise<SearchHit[]> {
 
 export async function aiAssistAction(input: AiInput): Promise<AiResult> {
   return runAiAssist(input);
+}
+
+export async function driveStatusAction(): Promise<DriveStatus> {
+  return getStatus();
+}
+
+export async function syncBookToDriveAction(slug: string): Promise<SyncResult> {
+  const book = await _getBook(slug);
+  if (!book) return { ok: false, error: "Book not found." };
+  return syncBook(slug, book.title, bookToMarkdown(book));
+}
+
+export async function disconnectDriveAction(): Promise<void> {
+  const { disconnect } = await import("@/lib/google-drive");
+  await disconnect();
 }

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ArrowLeft, BookOpen } from "lucide-react";
 import { getBook, getBookSummaries } from "@/lib/storage";
 import { BookHeader } from "@/components/book-header";
@@ -8,6 +9,7 @@ import { ChapterList } from "@/components/chapter-list";
 import { ConnectionsEditor } from "@/components/connections-editor";
 import { BookToc } from "@/components/book-toc";
 import { ExportMenu } from "@/components/export-menu";
+import { GoogleSyncButton } from "@/components/google-sync-button";
 
 export default async function BookPage({
   params,
@@ -29,7 +31,12 @@ export default async function BookPage({
           <ArrowLeft className="h-4 w-4" />
           Library
         </Link>
-        <ExportMenu book={book} />
+        <div className="flex items-center gap-2">
+          <Suspense fallback={null}>
+            <GoogleSyncButton slug={book.slug} />
+          </Suspense>
+          <ExportMenu book={book} />
+        </div>
       </div>
 
       <BookHeader book={book} />
