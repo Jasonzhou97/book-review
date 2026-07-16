@@ -10,6 +10,7 @@ import { ConnectionsEditor } from "@/components/connections-editor";
 import { BookToc } from "@/components/book-toc";
 import { ExportMenu } from "@/components/export-menu";
 import { GoogleSyncButton } from "@/components/google-sync-button";
+import { BookModeProvider, EditModeToggle } from "@/components/book-mode";
 
 export default async function BookPage({
   params,
@@ -22,6 +23,7 @@ export default async function BookPage({
   const allBooks = await getBookSummaries();
 
   return (
+    <BookModeProvider>
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
       <div className="mb-6 flex items-center justify-between">
         <Link
@@ -32,6 +34,7 @@ export default async function BookPage({
           Library
         </Link>
         <div className="flex items-center gap-2">
+          <EditModeToggle />
           <Suspense fallback={null}>
             <GoogleSyncButton slug={book.slug} />
           </Suspense>
@@ -84,5 +87,6 @@ export default async function BookPage({
         </aside>
       </div>
     </div>
+    </BookModeProvider>
   );
 }

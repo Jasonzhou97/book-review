@@ -10,19 +10,22 @@ import { StatusPill } from "@/components/status-pill";
 import { SaveIndicator } from "@/components/save-indicator";
 import { TagInput } from "@/components/tag-input";
 import { Button } from "@/components/ui/button";
-import { Input, Label, Select } from "@/components/ui/primitives";
+import { Input, Label, Select, Badge } from "@/components/ui/primitives";
 import { Modal } from "@/components/ui/modal";
 import {
   deleteBookAction,
   updateBookMetaAction,
 } from "@/app/actions";
 import { useAutosave } from "@/lib/use-autosave";
+import { useBookMode } from "@/components/book-mode";
 import { cn, formatDate } from "@/lib/utils";
 
 export function BookHeader({ book }: { book: Book }) {
   const router = useRouter();
+  const { mode } = useBookMode();
+  const isEdit = mode === "edit";
   const [meta, setMeta] = React.useState<BookMeta>(book);
-  const [editing, setEditing] = React.useState(false);
+  const [detailsOpen, setDetailsOpen] = React.useState(false);
   const [confirmDelete, setConfirmDelete] = React.useState(false);
 
   const { push, state } = useAutosave<Partial<BookMeta>>((patch) =>
@@ -49,58 +52,86 @@ export function BookHeader({ book }: { book: Book }) {
 
         <div className="min-w-0 flex-1 space-y-3">
           <div className="flex items-center gap-3">
-            <Select
-              value={meta.status}
-              onChange={(e) =>
-                update({ status: e.target.value as ReadingStatus })
-              }
-              className="h-7 w-auto rounded-full border-none bg-transparent px-0 text-xs font-medium shadow-none focus-visible:ring-0"
-            >
-              {(["reading", "completed", "queue"] as ReadingStatus[]).map(
-                (s) => (
-                  <option key={s} value={s}>
-                    {STATUS_LABELS[s]}
-                  </option>
-                ),
-              )}
-            </Select>
+            {isEdit && (
+              <Select
+                value={meta.status}
+                onChange={(e) =>
+                  update({ status: e.target.value as ReadingStatus })
+                }
+                className="h-7 w-auto rounded-full border-none bg-transparent px-0 text-xs font-medium shadow-none focus-visible:ring-0"
+              >
+                {(["reading", "completed", "queue"] as ReadingStatus[]).map(
+                  (s) => (
+                    <option key={s} value={s}>
+                      {STATUS_LABELS[s]}
+                    </option>
+                  ),
+                )}
+              </Select>
+            )}
             <StatusPill status={meta.status} />
-            <SaveIndicator state={state} />
+            {isEdit && <SaveIndicator state={state} />}
           </div>
 
-          <input
-            value={meta.title}
-            onChange={(e) => update({ title: e.target.value })}
-            placeholder="Book title"
-            className="w-full bg-transparent font-serif text-3xl font-semibold leading-tight tracking-tight outline-none placeholder:text-muted-foreground/50 sm:text-4xl"
-          />
-          <input
-            value={meta.author}
-            onChange={(e) => update({ author: e.target.value })}
-            placeholder="Author"
-            className="w-full bg-transparent text-lg text-muted-foreground outline-none placeholder:text-muted-foreground/50"
-          />
+          {isEdit ? (
+            <>
+              <input
+                value={meta.title}
+                onChange={(e) => update({ title: e.target.value })}
+                placeholder="Book title"
+                className="w-full bg-transparent font-serif text-3xl font-semibold leading-tight tracking-tight outline-none placeholder:text-muted-foreground/50 sm:text-4xl"
+              />
+              <input
+                value={meta.author}
+                onChange={(e) => update({ author: e.target.value })}
+                placeholder="Author"
+                className="w-full bg-transparent text-lg text-muted-foreground outline-none placeholder:text-muted-foreground/50"
+              />
+            </>
+          ) : (
+            <>
+              <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+                {meta.title}
+              </h1>
+              {meta.author && (
+                <p className="text-lg text-muted-foreground">{meta.author}</p>
+              )}
+            </>
+          )}
 
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-1">
-            <StarRating
-              value={meta.rating}
-              onChange={(v) => update({ rating: v })}
-              size={20}
-            />
-            <button
-              onClick={() => update({ favorite: !meta.favorite })}
-              className={cn(
-                "inline-flex items-center gap-1.5 text-sm transition-colors",
-                meta.favorite
-                  ? "text-rose-500"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              <Heart
-                className={cn("h-4 w-4", meta.favorite && "fill-current")}
+            {isEdit ? (
+              <StarRating
+                value={meta.rating}
+                onChange={(v) => update({ rating: v })}
+                size={20}
               />
-              {meta.favorite ? "Favorite" : "Add to favorites"}
-            </button>
+            ) : (
+              meta.rating > 0 && <StarRating value={meta.rating} size={20} />
+            )}
+            {isEdit ? (
+              <button
+                onClick={() => update({ favorite: !meta.favorite })}
+                className={cn(
+                  "inline-flex items-center gap-1.5 text-sm transition-colors",
+                  meta.favorite
+                    ? "text-rose-500"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Heart
+                  className={cn("h-4 w-4", meta.favorite && "fill-current")}
+                />
+                {meta.favorite ? "Favorite" : "Add to favorites"}
+              </button>
+            ) : (
+              meta.favorite && (
+                <span className="inline-flex items-center gap-1.5 text-sm text-rose-500">
+                  <Heart className="h-4 w-4 fill-current" />
+                  Favorite
+                </span>
+              )
+            )}
             {(meta.startDate || meta.finishDate) && (
               <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
                 <Calendar className="h-4 w-4" />
@@ -108,30 +139,42 @@ export function BookHeader({ book }: { book: Book }) {
                 {meta.finishDate ? ` → ${formatDate(meta.finishDate)}` : ""}
               </span>
             )}
-            <Button
-              variant="ghost"
-              size="sm"
-              className="text-muted-foreground"
-              onClick={() => setEditing(true)}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-              Details
-            </Button>
+            {isEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground"
+                onClick={() => setDetailsOpen(true)}
+              >
+                <Pencil className="h-3.5 w-3.5" />
+                Details
+              </Button>
+            )}
           </div>
 
-          <div className="pt-1">
-            <TagInput
-              tags={meta.tags}
-              onChange={(t) => update({ tags: t })}
-              placeholder="Add topics (strategy, history, psychology…)"
-            />
-          </div>
+          {isEdit ? (
+            <div className="pt-1">
+              <TagInput
+                tags={meta.tags}
+                onChange={(t) => update({ tags: t })}
+                placeholder="Add topics (strategy, history, psychology…)"
+              />
+            </div>
+          ) : (
+            meta.tags.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {meta.tags.map((t) => (
+                  <Badge key={t}>{t}</Badge>
+                ))}
+              </div>
+            )
+          )}
         </div>
       </div>
 
       <DetailsModal
-        open={editing}
-        onClose={() => setEditing(false)}
+        open={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
         meta={meta}
         onChange={update}
         onDelete={() => setConfirmDelete(true)}

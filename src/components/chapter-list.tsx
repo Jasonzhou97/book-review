@@ -7,6 +7,7 @@ import { BookOpen, Plus } from "lucide-react";
 import { Chapter } from "@/lib/types";
 import { addChapterAction, reorderChaptersAction } from "@/app/actions";
 import { ChapterEditor } from "@/components/chapter-editor";
+import { useBookMode } from "@/components/book-mode";
 import { Button } from "@/components/ui/button";
 
 export function ChapterList({
@@ -21,6 +22,8 @@ export function ChapterList({
   bookAuthor?: string;
 }) {
   const router = useRouter();
+  const { mode } = useBookMode();
+  const editing = mode === "edit";
   const [chapters, setChapters] = React.useState(initial);
   const [pending, startTransition] = React.useTransition();
   const savedOrder = React.useRef(initial.map((c) => c.id).join(","));
@@ -53,14 +56,22 @@ export function ChapterList({
         <div className="flex flex-col items-center rounded-xl border border-dashed border-border bg-card/40 py-14 text-center">
           <BookOpen className="mb-3 h-7 w-7 text-muted-foreground" />
           <p className="font-medium">No chapters yet</p>
-          <p className="mt-1 max-w-xs text-sm text-muted-foreground">
-            Break the book down chapter by chapter to capture what you learn as
-            you read.
-          </p>
-          <Button variant="primary" className="mt-5" onClick={addChapter}>
-            <Plus className="h-4 w-4" />
-            Add first chapter
-          </Button>
+          {editing ? (
+            <>
+              <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+                Break the book down chapter by chapter to capture what you learn
+                as you read.
+              </p>
+              <Button variant="primary" className="mt-5" onClick={addChapter}>
+                <Plus className="h-4 w-4" />
+                Add first chapter
+              </Button>
+            </>
+          ) : (
+            <p className="mt-1 max-w-xs text-sm text-muted-foreground">
+              Click <strong>Edit</strong> to add chapter reviews.
+            </p>
+          )}
         </div>
       ) : (
         <Reorder.Group
@@ -83,7 +94,7 @@ export function ChapterList({
         </Reorder.Group>
       )}
 
-      {chapters.length > 0 && (
+      {editing && chapters.length > 0 && (
         <Button
           variant="outline"
           className="mt-4 w-full border-dashed"

@@ -192,15 +192,18 @@ export interface SyncResult {
   error?: string;
 }
 
+const GOOGLE_DOC = "application/vnd.google-apps.document";
+
 /**
- * Upload a book's Markdown to Drive. Files are tagged with the book's slug via
- * appProperties, so re-syncing the same book overwrites its file in place
- * rather than creating duplicates.
+ * Upload a book to Drive as a formatted **Google Doc**. The HTML is imported
+ * and converted by Drive into a native Doc (headings, bold, lists, etc.).
+ * Files are tagged with the book's slug via appProperties, so re-syncing the
+ * same book overwrites its Doc in place rather than creating duplicates.
  */
 export async function syncBook(
   slug: string,
   title: string,
-  markdown: string,
+  html: string,
 ): Promise<SyncResult> {
   if (!isConfigured()) {
     return {
@@ -219,20 +222,23 @@ export async function syncBook(
     const drive = google.drive({ version: "v3", auth });
     const folderId = await ensureFolder(drive, store);
 
-    const fileName = `${title || slug}.md`;
-    const media = { mimeType: "text/markdown", body: markdown };
+    // Google Docs have no file extension.
+    const fileName = title || slug;
+    const media = { mimeType: "text/html", body: html };
 
     const existing = await drive.files.list({
       q: `appProperties has { key='shelfSlug' and value='${slug}' } and trashed=false`,
-      fields: "files(id, webViewLink)",
+      fields: "files(id, mimeType, webViewLink)",
       spaces: "drive",
       pageSize: 1,
     });
-    const fileId = existing.data.files?.[0]?.id;
+    const prior = existing.data.files?.[0];
 
-    if (fileId) {
+    // Update in place only if the prior file is already a Google Doc. If it's a
+    // legacy Markdown/text file from an earlier version, replace it with a Doc.
+    if (prior?.id && prior.mimeType === GOOGLE_DOC) {
       const updated = await drive.files.update({
-        fileId,
+        fileId: prior.id,
         requestBody: { name: fileName },
         media,
         fields: "id, webViewLink",
@@ -244,11 +250,15 @@ export async function syncBook(
       };
     }
 
+    if (prior?.id) {
+      await drive.files.delete({ fileId: prior.id }).catch(() => {});
+    }
+
     const created = await drive.files.create({
       requestBody: {
         name: fileName,
         parents: [folderId],
-        mimeType: "text/markdown",
+        mimeType: GOOGLE_DOC, // convert the imported HTML into a native Doc
         appProperties: { shelfSlug: slug },
       },
       media,

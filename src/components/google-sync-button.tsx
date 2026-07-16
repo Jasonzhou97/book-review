@@ -142,8 +142,8 @@ export function GoogleSyncButton({ slug }: { slug: string }) {
                   <div>
                     <p className="text-sm font-medium">Sync to Google Drive</p>
                     <p className="text-xs text-muted-foreground">
-                      Upload this book&apos;s review to your Drive. Re-syncing
-                      overwrites the same file.
+                      Save this book&apos;s review to your Drive as a formatted
+                      Google Doc. Re-syncing overwrites the same doc.
                     </p>
                   </div>
                 </div>

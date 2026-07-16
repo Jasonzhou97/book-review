@@ -15,7 +15,7 @@ import {
 } from "@/lib/storage";
 import { searchLibrary } from "@/lib/search";
 import { runAiAssist, AiInput, AiResult } from "@/lib/ai";
-import { bookToMarkdown } from "@/lib/book-markdown";
+import { bookToHtml } from "@/lib/book-html";
 import {
   getStatus,
   syncBook,
@@ -107,7 +107,7 @@ export async function driveStatusAction(): Promise<DriveStatus> {
 export async function syncBookToDriveAction(slug: string): Promise<SyncResult> {
   const book = await _getBook(slug);
   if (!book) return { ok: false, error: "Book not found." };
-  return syncBook(slug, book.title, bookToMarkdown(book));
+  return syncBook(slug, book.title, bookToHtml(book));
 }
 
 export async function disconnectDriveAction(): Promise<void> {

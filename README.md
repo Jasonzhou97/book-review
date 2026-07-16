@@ -66,7 +66,7 @@ tags: [churchill, formative years]
 - **Command palette** — `⌘K` (or `Ctrl+K`) to search everything and jump anywhere. `⌘N` for a new book.
 - **Autosave** — Every edit saves to disk automatically as you type.
 - **Export** — Any book to Markdown, JSON, or PDF (print).
-- **Sync to Google Drive** (optional) — a per-book button that uploads the review as Markdown to a folder in your own Drive; re-syncing overwrites the same file instead of duplicating it. Requires a one-time Google OAuth setup — see below.
+- **Sync to Google Drive** (optional) — a per-book button that saves the review as a **formatted Google Doc** (headings, bold, bullet lists — not raw Markdown) in a folder in your own Drive; re-syncing overwrites the same doc instead of duplicating it. Requires a one-time Google OAuth setup — see below.
 - **Light & dark mode**, responsive, keyboard-friendly, distraction-free.
 
 ## AI assist (optional)
@@ -81,7 +81,7 @@ Defaults to `claude-opus-4-8`; set `ANTHROPIC_MODEL` (e.g. `claude-sonnet-5` or 
 
 ## Google Drive sync (optional)
 
-The per-book ☁️ **Drive** button uploads a book's review (as a `.md` file) into a folder in **your own** Google Drive. It uses OAuth with the least-privilege `drive.file` scope — the app can only see and manage files it creates, never the rest of your Drive. Re-syncing a book overwrites its existing file (matched by a private tag on the file), so you never get duplicates.
+The per-book ☁️ **Drive** button saves a book's review as a **formatted Google Doc** into a folder in **your own** Google Drive. The review is converted to a clean document (Title, Headings, bold, bullet lists) rather than a raw `.md` file. It uses OAuth with the least-privilege `drive.file` scope — the app can only see and manage files it creates, never the rest of your Drive. Re-syncing a book overwrites its existing doc (matched by a private tag on the file), so you never get duplicates.
 
 One-time setup:
 

@@ -18,8 +18,11 @@ import { sectionsToMarkdown, markdownToSections } from "@/lib/markdown";
 import { useAutosave } from "@/lib/use-autosave";
 import { AiAssist } from "@/components/ai-assist";
 import { MarkdownField } from "@/components/markdown-field";
+import { Markdown } from "@/components/markdown";
 import { SaveIndicator } from "@/components/save-indicator";
 import { DifficultyDots, TagInput } from "@/components/tag-input";
+import { Badge } from "@/components/ui/primitives";
+import { useBookMode } from "@/components/book-mode";
 import { cn } from "@/lib/utils";
 
 export function ChapterEditor({
@@ -37,6 +40,8 @@ export function ChapterEditor({
   dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
   onDeleted: () => void;
 }) {
+  const { mode } = useBookMode();
+  const editing = mode === "edit";
   const [open, setOpen] = React.useState(true);
   const [title, setTitle] = React.useState(chapter.title);
   const [difficulty, setDifficulty] = React.useState(chapter.difficulty);
@@ -62,6 +67,10 @@ export function ChapterEditor({
   );
   const hiddenSections = CHAPTER_SECTIONS.filter(
     (s) => !activeKeys.includes(s.key) && !manuallyAdded.includes(s.key),
+  );
+  // In read mode only surface sections that actually have content.
+  const readKeys = CHAPTER_SECTIONS.filter((s) =>
+    (sections[s.key] ?? "").trim(),
   );
 
   const setSection = (key: string, value: string) => {
@@ -91,7 +100,7 @@ export function ChapterEditor({
     >
       {/* Header */}
       <div className="flex items-center gap-2 px-3 py-2.5">
-        {dragHandleProps && (
+        {editing && dragHandleProps && (
           <button
             {...dragHandleProps}
             className="cursor-grab touch-none text-muted-foreground/40 transition-colors hover:text-muted-foreground active:cursor-grabbing"
@@ -107,35 +116,45 @@ export function ChapterEditor({
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
             {chapter.number}
           </span>
-          <input
-            value={title}
-            onClick={(e) => e.stopPropagation()}
-            onChange={(e) => {
-              setTitle(e.target.value);
-              save({ title: e.target.value });
-            }}
-            placeholder={`Chapter ${chapter.number}`}
-            className="flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
-          />
+          {editing ? (
+            <input
+              value={title}
+              onClick={(e) => e.stopPropagation()}
+              onChange={(e) => {
+                setTitle(e.target.value);
+                save({ title: e.target.value });
+              }}
+              placeholder={`Chapter ${chapter.number}`}
+              className="flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+            />
+          ) : (
+            <span className="flex-1 text-[15px] font-semibold">
+              {title || `Chapter ${chapter.number}`}
+            </span>
+          )}
         </button>
 
-        <SaveIndicator state={state} />
-        <AiAssist
-          scope="chapter"
-          bookTitle={bookTitle}
-          bookAuthor={bookAuthor}
-          chapterTitle={title || `Chapter ${chapter.number}`}
-          sectioned
-          size="icon"
-          getContent={() => sectionsToMarkdown(sections)}
-          onApply={applyAiResult}
-        />
-        <ChapterMenu
-          onDelete={async () => {
-            await deleteChapterAction(slug, chapter.id);
-            onDeleted();
-          }}
-        />
+        {editing && (
+          <>
+            <SaveIndicator state={state} />
+            <AiAssist
+              scope="chapter"
+              bookTitle={bookTitle}
+              bookAuthor={bookAuthor}
+              chapterTitle={title || `Chapter ${chapter.number}`}
+              sectioned
+              size="icon"
+              getContent={() => sectionsToMarkdown(sections)}
+              onApply={applyAiResult}
+            />
+            <ChapterMenu
+              onDelete={async () => {
+                await deleteChapterAction(slug, chapter.id);
+                onDeleted();
+              }}
+            />
+          </>
+        )}
         <button
           onClick={() => setOpen((o) => !o)}
           className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
@@ -160,75 +179,111 @@ export function ChapterEditor({
           >
             <div className="border-t border-border px-4 py-4">
               {/* Meta row */}
-              <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
-                <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-muted-foreground">
-                    Difficulty
-                  </span>
-                  <DifficultyDots
-                    value={difficulty}
-                    onChange={(v) => {
-                      setDifficulty(v);
-                      save({ difficulty: v });
-                    }}
-                  />
-                </div>
-                <div className="min-w-[180px] flex-1">
-                  <TagInput
-                    tags={tags}
-                    onChange={(t) => {
-                      setTags(t);
-                      save({ tags: t });
-                    }}
-                    placeholder="Chapter tags…"
-                  />
-                </div>
-              </div>
-
-              {/* Sections */}
-              <div className="space-y-5">
-                {shownKeys.map((def) => (
-                  <div key={def.key} className="group/section">
-                    <div className="mb-1 flex items-center gap-2">
-                      <span className="text-sm">{def.icon}</span>
-                      <h4 className="text-sm font-semibold text-foreground/80">
-                        {def.label}
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={() => removeSection(def.key)}
-                        title={`Remove ${def.label}`}
-                        className="ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground opacity-0 transition-all hover:bg-red-500/10 hover:text-red-500 group-hover/section:opacity-100"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        Remove
-                      </button>
-                    </div>
-                    <MarkdownField
-                      value={sections[def.key] ?? ""}
-                      onChange={(v) => setSection(def.key, v)}
-                      placeholder={def.placeholder}
+              {editing ? (
+                <div className="mb-5 flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Difficulty
+                    </span>
+                    <DifficultyDots
+                      value={difficulty}
+                      onChange={(v) => {
+                        setDifficulty(v);
+                        save({ difficulty: v });
+                      }}
                     />
                   </div>
-                ))}
-              </div>
+                  <div className="min-w-[180px] flex-1">
+                    <TagInput
+                      tags={tags}
+                      onChange={(t) => {
+                        setTags(t);
+                        save({ tags: t });
+                      }}
+                      placeholder="Chapter tags…"
+                    />
+                  </div>
+                </div>
+              ) : (
+                (difficulty > 0 || tags.length > 0) && (
+                  <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2">
+                    {difficulty > 0 && (
+                      <span className="flex items-center gap-2 text-xs text-muted-foreground">
+                        Difficulty <DifficultyDots value={difficulty} />
+                      </span>
+                    )}
+                    {tags.map((t) => (
+                      <Badge key={t}>{t}</Badge>
+                    ))}
+                  </div>
+                )
+              )}
 
-              {/* Add-section chips */}
-              {hiddenSections.length > 0 && (
-                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4">
-                  {hiddenSections.map((def) => (
-                    <button
-                      key={def.key}
-                      onClick={() =>
-                        setManuallyAdded((m) => [...m, def.key])
-                      }
-                      className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
-                    >
-                      <Plus className="h-3 w-3" />
-                      {def.icon} {def.label}
-                    </button>
+              {/* Sections */}
+              {editing ? (
+                <>
+                  <div className="space-y-5">
+                    {shownKeys.map((def) => (
+                      <div key={def.key} className="group/section">
+                        <div className="mb-1 flex items-center gap-2">
+                          <span className="text-sm">{def.icon}</span>
+                          <h4 className="text-sm font-semibold text-foreground/80">
+                            {def.label}
+                          </h4>
+                          <button
+                            type="button"
+                            onClick={() => removeSection(def.key)}
+                            title={`Remove ${def.label}`}
+                            className="ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground opacity-0 transition-all hover:bg-red-500/10 hover:text-red-500 group-hover/section:opacity-100"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                            Remove
+                          </button>
+                        </div>
+                        <MarkdownField
+                          value={sections[def.key] ?? ""}
+                          onChange={(v) => setSection(def.key, v)}
+                          placeholder={def.placeholder}
+                        />
+                      </div>
+                    ))}
+                  </div>
+
+                  {hiddenSections.length > 0 && (
+                    <div className="mt-5 flex flex-wrap gap-1.5 border-t border-border pt-4">
+                      {hiddenSections.map((def) => (
+                        <button
+                          key={def.key}
+                          onClick={() =>
+                            setManuallyAdded((m) => [...m, def.key])
+                          }
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-xs text-muted-foreground transition-colors hover:border-primary/40 hover:bg-primary/5 hover:text-foreground"
+                        >
+                          <Plus className="h-3 w-3" />
+                          {def.icon} {def.label}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : readKeys.length > 0 ? (
+                <div className="space-y-5">
+                  {readKeys.map((def) => (
+                    <div key={def.key}>
+                      <div className="mb-1 flex items-center gap-2">
+                        <span className="text-sm">{def.icon}</span>
+                        <h4 className="text-sm font-semibold text-foreground/80">
+                          {def.label}
+                        </h4>
+                      </div>
+                      <Markdown>{sections[def.key] ?? ""}</Markdown>
+                    </div>
                   ))}
                 </div>
+              ) : (
+                <p className="text-sm text-muted-foreground">
+                  No notes in this chapter yet.
+                </p>
               )}
             </div>
           </motion.div>

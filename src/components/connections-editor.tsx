@@ -7,6 +7,7 @@ import { BookSummary } from "@/lib/types";
 import { updateBookMetaAction } from "@/app/actions";
 import { BookCover } from "@/components/book-cover";
 import { Button } from "@/components/ui/button";
+import { useBookMode } from "@/components/book-mode";
 
 export function ConnectionsEditor({
   slug,
@@ -17,6 +18,8 @@ export function ConnectionsEditor({
   connections: string[];
   allBooks: BookSummary[];
 }) {
+  const { mode } = useBookMode();
+  const editing = mode === "edit";
   const [linked, setLinked] = React.useState<string[]>(connections);
   const [adding, setAdding] = React.useState(false);
 
@@ -41,7 +44,7 @@ export function ConnectionsEditor({
           <Link2 className="h-5 w-5 text-primary" />
           Connections
         </h2>
-        {candidates.length > 0 && (
+        {editing && candidates.length > 0 && (
           <Button
             variant="ghost"
             size="sm"
@@ -53,7 +56,7 @@ export function ConnectionsEditor({
         )}
       </div>
 
-      {adding && candidates.length > 0 && (
+      {editing && adding && candidates.length > 0 && (
         <div className="mb-4 flex flex-wrap gap-2 rounded-xl border border-border bg-card p-3">
           {candidates.map((b) => (
             <button
@@ -73,8 +76,9 @@ export function ConnectionsEditor({
 
       {linked.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border bg-card/40 p-5 text-center text-sm text-muted-foreground">
-          Link books that share themes — strategy, psychology, history — to build
-          a web of ideas you can navigate.
+          {editing
+            ? "Link books that share themes — strategy, psychology, history — to build a web of ideas you can navigate."
+            : "No connected books yet."}
         </p>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2">
@@ -104,13 +108,15 @@ export function ConnectionsEditor({
                     </p>
                   </div>
                 </Link>
-                <button
-                  onClick={() => save(linked.filter((x) => x !== s))}
-                  className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
-                  aria-label="Remove connection"
-                >
-                  <X className="h-4 w-4" />
-                </button>
+                {editing && (
+                  <button
+                    onClick={() => save(linked.filter((x) => x !== s))}
+                    className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
+                    aria-label="Remove connection"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                )}
               </div>
             );
           })}
