@@ -14,6 +14,25 @@ interface Pos {
 const WIDTH = 900;
 const HEIGHT = 560;
 
+/** Split a title into at most two ~20-char lines on word boundaries. */
+function labelLines(title: string, max = 20): string[] {
+  const words = title.trim().split(/\s+/);
+  const lines: string[] = [];
+  let line = "";
+  for (const w of words) {
+    if (!line) line = w;
+    else if ((line + " " + w).length <= max) line += " " + w;
+    else {
+      lines.push(line);
+      line = w;
+    }
+  }
+  if (line) lines.push(line);
+  if (lines.length <= 2) return lines;
+  const second = lines.slice(1).join(" ");
+  return [lines[0], second.length > max ? second.slice(0, max - 1).trimEnd() + "…" : second];
+}
+
 /**
  * A compact, dependency-free force-directed layout. Nodes repel each other,
  * links pull connected books together, and everything is gently centered.
@@ -100,6 +119,16 @@ export function KnowledgeGraph({
   const [hovered, setHovered] = React.useState<string | null>(null);
   const positions = React.useMemo(() => simulate(nodes, links), [nodes, links]);
 
+  // On narrow screens the graph keeps a readable minimum width and scrolls
+  // sideways; start it centred, since the layout is centred.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    const el = scrollRef.current;
+    if (el && el.scrollWidth > el.clientWidth) {
+      el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    }
+  }, []);
+
   const neighbors = React.useMemo(() => {
     const map = new Map<string, Set<string>>();
     nodes.forEach((n) => map.set(n.slug, new Set()));
@@ -126,7 +155,7 @@ export function KnowledgeGraph({
 
   return (
     <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-soft">
-      <div className="overflow-x-auto">
+      <div ref={scrollRef} className="overflow-x-auto">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
           className="h-auto w-full min-w-[680px]"
@@ -189,6 +218,7 @@ export function KnowledgeGraph({
                   stroke="hsl(var(--background))"
                   strokeWidth={3}
                 />
+                <title>{node.title}</title>
                 <text
                   y={r + 14}
                   textAnchor="middle"
@@ -197,16 +227,18 @@ export function KnowledgeGraph({
                     dim && "opacity-25",
                   )}
                 >
-                  {node.title.length > 22
-                    ? node.title.slice(0, 21) + "…"
-                    : node.title}
+                  {labelLines(node.title).map((line, i) => (
+                    <tspan key={i} x={0} dy={i === 0 ? 0 : 13}>
+                      {line}
+                    </tspan>
+                  ))}
                 </text>
               </g>
             );
           })}
         </svg>
       </div>
-      <div className="flex items-center justify-between border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border px-4 py-2.5 text-xs text-muted-foreground">
         <span>
           {nodes.length} books · {links.length} connections
         </span>

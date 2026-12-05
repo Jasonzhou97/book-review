@@ -107,7 +107,7 @@ export function AppShell({
       )}
 
       {/* Main */}
-      <div className="flex flex-1 flex-col lg:pl-60">
+      <div className="flex min-w-0 flex-1 flex-col lg:pl-60">
         <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-xl lg:px-8">
           <Button
             variant="ghost"

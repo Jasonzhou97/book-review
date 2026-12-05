@@ -25,7 +25,7 @@ export default async function BookPage({
   return (
     <BookModeProvider>
     <div className="mx-auto max-w-6xl px-4 py-6 lg:px-8 lg:py-8">
-      <div className="mb-6 flex items-center justify-between">
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <Link
           href="/library"
           className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
@@ -33,7 +33,7 @@ export default async function BookPage({
           <ArrowLeft className="h-4 w-4" />
           Library
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
           <EditModeToggle />
           <Suspense fallback={null}>
             <GoogleSyncButton slug={book.slug} />

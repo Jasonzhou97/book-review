@@ -72,8 +72,10 @@ function TocLink({
     <li>
       <button
         onClick={onClick}
+        title={label}
         className={cn(
-          "-ml-px block w-full truncate border-l-2 py-1 pl-3 text-left text-sm transition-colors",
+          // Wrap (up to two lines) instead of cutting chapter names short.
+          "-ml-px line-clamp-2 w-full break-words border-l-2 py-1 pl-3 text-left text-sm leading-snug transition-colors",
           active
             ? "border-primary font-medium text-foreground"
             : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",

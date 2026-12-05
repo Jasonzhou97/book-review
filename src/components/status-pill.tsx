@@ -3,11 +3,11 @@ import { cn } from "@/lib/utils";
 
 const styles: Record<ReadingStatus, string> = {
   reading:
-    "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
+    "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/20",
   completed:
-    "bg-blue-500/12 text-blue-700 dark:text-blue-300 border-blue-500/20",
+    "bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/20",
   queue:
-    "bg-amber-500/12 text-amber-700 dark:text-amber-300 border-amber-500/20",
+    "bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/20",
 };
 
 export function StatusPill({
@@ -20,7 +20,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium",
+        "inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium",
         styles[status],
         className,
       )}

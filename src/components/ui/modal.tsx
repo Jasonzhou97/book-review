@@ -43,32 +43,33 @@ export function Modal({
             exit={{ opacity: 0, scale: 0.97, y: 8 }}
             transition={{ duration: 0.16 }}
             className={cn(
-              "relative w-full max-w-lg overflow-hidden rounded-2xl border border-border bg-card shadow-lift",
+              // Capped to the viewport; the body scrolls, the header stays put.
+              "relative flex max-h-[calc(100dvh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-lift",
               className,
             )}
           >
             {(title || description) && (
-              <div className="flex items-start justify-between border-b border-border px-6 py-4">
-                <div>
+              <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 py-4">
+                <div className="min-w-0">
                   {title && (
                     <h2 className="text-lg font-semibold">{title}</h2>
                   )}
                   {description && (
-                    <p className="mt-0.5 text-sm text-muted-foreground">
+                    <p className="mt-0.5 break-words text-sm text-muted-foreground">
                       {description}
                     </p>
                   )}
                 </div>
                 <button
                   onClick={onClose}
-                  className="rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted"
+                  className="shrink-0 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-muted"
                   aria-label="Close"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             )}
-            <div className="px-6 py-5">{children}</div>
+            <div className="min-h-0 overflow-y-auto px-6 py-5">{children}</div>
           </motion.div>
         </div>
       )}

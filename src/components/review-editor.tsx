@@ -4,7 +4,7 @@ import * as React from "react";
 import { Sparkles } from "lucide-react";
 import { updateBookReviewAction } from "@/app/actions";
 import { useAutosave } from "@/lib/use-autosave";
-import { MarkdownField } from "@/components/markdown-field";
+import { MarkdownField, PreviewToggle } from "@/components/markdown-field";
 import { Markdown } from "@/components/markdown";
 import { SaveIndicator } from "@/components/save-indicator";
 import { AiAssist } from "@/components/ai-assist";
@@ -43,6 +43,7 @@ export function ReviewEditor({
 }) {
   const { mode } = useBookMode();
   const [value, setValue] = React.useState(review);
+  const [preview, setPreview] = React.useState(false);
   const { push, state } = useAutosave<string>((v) =>
     updateBookReviewAction(slug, v),
   );
@@ -71,10 +72,13 @@ export function ReviewEditor({
 
   return (
     <div>
-      <div className="mb-3 flex items-center justify-between">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="font-serif text-xl font-semibold">Overall review</h2>
         <div className="flex items-center gap-2">
           <SaveIndicator state={state} />
+          {value.trim() && (
+            <PreviewToggle preview={preview} onChange={setPreview} />
+          )}
           <AiAssist
             scope="book"
             bookTitle={bookTitle}
@@ -91,6 +95,8 @@ export function ReviewEditor({
           onChange={update}
           minRows={6}
           serif
+          preview={preview}
+          onPreviewChange={setPreview}
           placeholder="Write your overall thoughts…"
         />
       ) : (
@@ -99,7 +105,7 @@ export function ReviewEditor({
             Capture your big-picture take on the book — summary, biggest
             lessons, favorite quotes, and whether you&apos;d re-read it.
           </p>
-          <div className="mt-4 flex justify-center gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             <Button variant="secondary" onClick={() => update(" ")}>
               Start writing
             </Button>

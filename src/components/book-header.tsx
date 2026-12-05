@@ -51,7 +51,7 @@ export function BookHeader({ book }: { book: Book }) {
         </div>
 
         <div className="min-w-0 flex-1 space-y-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {isEdit && (
               <Select
                 value={meta.status}
@@ -90,11 +90,13 @@ export function BookHeader({ book }: { book: Book }) {
             </>
           ) : (
             <>
-              <h1 className="font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              <h1 className="break-words font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
                 {meta.title}
               </h1>
               {meta.author && (
-                <p className="text-lg text-muted-foreground">{meta.author}</p>
+                <p className="break-words text-lg text-muted-foreground">
+                  {meta.author}
+                </p>
               )}
             </>
           )}
@@ -133,8 +135,11 @@ export function BookHeader({ book }: { book: Book }) {
               )
             )}
             {(meta.startDate || meta.finishDate) && (
-              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
-                <Calendar className="h-4 w-4" />
+              <span
+                suppressHydrationWarning
+                className="inline-flex items-center gap-1.5 text-sm text-muted-foreground"
+              >
+                <Calendar className="h-4 w-4 shrink-0" />
                 {formatDate(meta.startDate) || "—"}
                 {meta.finishDate ? ` → ${formatDate(meta.finishDate)}` : ""}
               </span>

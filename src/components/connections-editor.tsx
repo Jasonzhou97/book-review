@@ -99,10 +99,13 @@ export function ConnectionsEditor({
                       title={b.title}
                       author={b.author}
                       cover={b.cover}
+                      compact
                     />
                   </div>
                   <div className="min-w-0">
-                    <p className="truncate text-sm font-medium">{b.title}</p>
+                    <p className="line-clamp-2 break-words text-sm font-medium leading-snug">
+                      {b.title}
+                    </p>
                     <p className="truncate text-xs text-muted-foreground">
                       {b.author}
                     </p>
@@ -111,7 +114,7 @@ export function ConnectionsEditor({
                 {editing && (
                   <button
                     onClick={() => save(linked.filter((x) => x !== s))}
-                    className="text-muted-foreground opacity-0 transition-opacity hover:text-foreground group-hover:opacity-100"
+                    className="shrink-0 text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
                     aria-label="Remove connection"
                   >
                     <X className="h-4 w-4" />

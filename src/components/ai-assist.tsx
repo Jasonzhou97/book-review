@@ -90,7 +90,7 @@ export function AiAssist({
           onClick={() => setOpen(true)}
           title="AI assist"
           className={cn(
-            "flex h-7 items-center gap-1 rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary",
+            "flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 text-xs font-medium text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary",
             className,
           )}
         >
@@ -140,8 +140,8 @@ export function AiAssist({
 
           {/* Body */}
           {pending && (
-            <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 py-12 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
+            <div className="flex items-center justify-center gap-2 rounded-xl border border-border bg-muted/30 px-4 py-12 text-center text-sm text-muted-foreground">
+              <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
               Thinking about {label}…
             </div>
           )}
@@ -160,13 +160,13 @@ export function AiAssist({
 
           {/* Actions */}
           {result && !pending && (
-            <div className="flex items-center justify-between border-t border-border pt-4">
-              <p className="max-w-[50%] text-xs text-muted-foreground">
+            <div className="flex flex-col gap-3 border-t border-border pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <p className="text-xs text-muted-foreground sm:max-w-[50%]">
                 {mode === "improve"
                   ? "Applying replaces your current text. Your files are plain Markdown, so nothing is lost you can't undo by editing."
                   : "Summaries are copy-only — paste it wherever you like."}
               </p>
-              <div className="flex gap-2">
+              <div className="flex shrink-0 justify-end gap-2">
                 <Button variant="ghost" size="sm" onClick={copy}>
                   {copied ? (
                     <Check className="h-4 w-4 text-emerald-500" />
@@ -221,7 +221,7 @@ function ModeButton({
     <button
       onClick={onClick}
       className={cn(
-        "flex flex-1 items-start gap-3 rounded-xl border p-3 text-left transition-colors",
+        "flex min-w-[220px] flex-1 items-start gap-3 rounded-xl border p-3 text-left transition-colors",
         active
           ? "border-primary/50 bg-primary/5"
           : "border-border hover:border-primary/30 hover:bg-muted/50",

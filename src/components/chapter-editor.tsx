@@ -17,7 +17,11 @@ import { updateChapterAction, deleteChapterAction } from "@/app/actions";
 import { sectionsToMarkdown, markdownToSections } from "@/lib/markdown";
 import { useAutosave } from "@/lib/use-autosave";
 import { AiAssist } from "@/components/ai-assist";
-import { MarkdownField } from "@/components/markdown-field";
+import {
+  HOVER_REVEAL,
+  MarkdownField,
+  PreviewToggle,
+} from "@/components/markdown-field";
 import { Markdown } from "@/components/markdown";
 import { SaveIndicator } from "@/components/save-indicator";
 import { DifficultyDots, TagInput } from "@/components/tag-input";
@@ -62,6 +66,9 @@ export function ChapterEditor({
     (s) => (sections[s.key] ?? "").trim().length > 0,
   ).map((s) => s.key);
   const [manuallyAdded, setManuallyAdded] = React.useState<string[]>([]);
+  const [previewing, setPreviewing] = React.useState<string[]>([]);
+  const setPreview = (key: string, on: boolean) =>
+    setPreviewing((p) => (on ? [...p, key] : p.filter((k) => k !== key)));
   const shownKeys = CHAPTER_SECTIONS.filter(
     (s) => activeKeys.includes(s.key) || manuallyAdded.includes(s.key),
   );
@@ -111,7 +118,7 @@ export function ChapterEditor({
         )}
         <button
           onClick={() => setOpen((o) => !o)}
-          className="flex flex-1 items-center gap-3 text-left"
+          className="flex min-w-0 flex-1 items-center gap-3 text-left"
         >
           <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-muted text-xs font-semibold text-muted-foreground">
             {chapter.number}
@@ -125,10 +132,10 @@ export function ChapterEditor({
                 save({ title: e.target.value });
               }}
               placeholder={`Chapter ${chapter.number}`}
-              className="flex-1 bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
+              className="min-w-0 flex-1 truncate bg-transparent text-[15px] font-semibold outline-none placeholder:font-normal placeholder:text-muted-foreground/60"
             />
           ) : (
-            <span className="flex-1 text-[15px] font-semibold">
+            <span className="min-w-0 flex-1 break-words text-[15px] font-semibold">
               {title || `Chapter ${chapter.number}`}
             </span>
           )}
@@ -157,7 +164,8 @@ export function ChapterEditor({
         )}
         <button
           onClick={() => setOpen((o) => !o)}
-          className="flex h-7 w-7 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
+          aria-label={open ? "Collapse chapter" : "Expand chapter"}
+          className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-muted"
         >
           <ChevronRight
             className={cn(
@@ -225,25 +233,45 @@ export function ChapterEditor({
                   <div className="space-y-5">
                     {shownKeys.map((def) => (
                       <div key={def.key} className="group/section">
-                        <div className="mb-1 flex items-center gap-2">
-                          <span className="text-sm">{def.icon}</span>
-                          <h4 className="text-sm font-semibold text-foreground/80">
+                        {/* Header row holds the field's controls so they never
+                            sit on top of the text being edited. */}
+                        <div className="mb-1 flex min-w-0 items-center gap-2">
+                          <span className="shrink-0 text-sm">{def.icon}</span>
+                          <h4 className="min-w-0 truncate text-sm font-semibold text-foreground/80">
                             {def.label}
                           </h4>
-                          <button
-                            type="button"
-                            onClick={() => removeSection(def.key)}
-                            title={`Remove ${def.label}`}
-                            className="ml-auto flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground opacity-0 transition-all hover:bg-red-500/10 hover:text-red-500 group-hover/section:opacity-100"
-                          >
-                            <Trash2 className="h-3 w-3" />
-                            Remove
-                          </button>
+                          <div className="ml-auto flex shrink-0 items-center gap-1">
+                            {(sections[def.key] ?? "").trim() && (
+                              <PreviewToggle
+                                preview={previewing.includes(def.key)}
+                                onChange={(on) => setPreview(def.key, on)}
+                                className={cn(
+                                  HOVER_REVEAL,
+                                  "group-hover/section:opacity-100",
+                                  previewing.includes(def.key) && "opacity-100",
+                                )}
+                              />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => removeSection(def.key)}
+                              title={`Remove ${def.label}`}
+                              className={cn(
+                                HOVER_REVEAL,
+                                "flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-0.5 text-[11px] text-muted-foreground transition-all hover:bg-red-500/10 hover:text-red-500 group-hover/section:opacity-100",
+                              )}
+                            >
+                              <Trash2 className="h-3 w-3" />
+                              Remove
+                            </button>
+                          </div>
                         </div>
                         <MarkdownField
                           value={sections[def.key] ?? ""}
                           onChange={(v) => setSection(def.key, v)}
                           placeholder={def.placeholder}
+                          preview={previewing.includes(def.key)}
+                          onPreviewChange={(on) => setPreview(def.key, on)}
                         />
                       </div>
                     ))}
@@ -305,7 +333,7 @@ function ChapterMenu({ onDelete }: { onDelete: () => void }) {
         }
       }}
       className={cn(
-        "flex h-7 items-center gap-1 rounded-lg px-2 text-muted-foreground transition-colors",
+        "flex h-7 shrink-0 items-center gap-1 rounded-lg px-2 text-muted-foreground transition-colors",
         confirm
           ? "bg-red-500/10 text-red-500"
           : "hover:bg-muted hover:text-foreground",

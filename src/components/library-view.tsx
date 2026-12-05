@@ -65,7 +65,7 @@ export function LibraryView({
     <div>
       {/* Controls */}
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+        <div className="relative min-w-0 flex-1">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={query}
@@ -74,7 +74,7 @@ export function LibraryView({
             className="pl-9"
           />
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
@@ -114,12 +114,14 @@ export function LibraryView({
             <ViewButton
               active={view === "grid"}
               onClick={() => setView("grid")}
+              label="Grid view"
             >
               <Grid3x3 className="h-4 w-4" />
             </ViewButton>
             <ViewButton
               active={view === "list"}
               onClick={() => setView("list")}
+              label="List view"
             >
               <List className="h-4 w-4" />
             </ViewButton>
@@ -149,26 +151,32 @@ export function LibraryView({
             >
               <Link
                 href={`/book/${b.slug}`}
-                className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-muted/50"
+                className="flex items-center gap-3 px-4 py-3 transition-colors hover:bg-muted/50 sm:gap-4"
               >
                 <div className="h-16 w-12 shrink-0 overflow-hidden rounded-md shadow-sm">
                   <BookCover
                     title={b.title}
                     author={b.author}
                     cover={b.cover}
+                    compact
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h3 className="truncate font-medium">{b.title}</h3>
+                  <h3 className="line-clamp-2 break-words font-medium leading-snug">
+                    {b.title}
+                  </h3>
                   <p className="truncate text-sm text-muted-foreground">
                     {b.author || "Unknown author"}
                   </p>
                 </div>
-                <div className="hidden sm:block">
+                <div className="hidden shrink-0 sm:block">
                   {b.rating > 0 && <StarRating value={b.rating} size={13} />}
                 </div>
                 <StatusPill status={b.status} />
-                <span className="hidden w-24 text-right text-xs text-muted-foreground md:block">
+                <span
+                  suppressHydrationWarning
+                  className="hidden w-24 shrink-0 text-right text-xs text-muted-foreground md:block"
+                >
                   {relativeTime(b.updated)}
                 </span>
               </Link>
@@ -183,15 +191,20 @@ export function LibraryView({
 function ViewButton({
   active,
   onClick,
+  label,
   children,
 }: {
   active: boolean;
   onClick: () => void;
+  label: string;
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
+      aria-label={label}
+      aria-pressed={active}
+      title={label}
       className={cn(
         "flex h-7 w-7 items-center justify-center rounded-md transition-colors",
         active

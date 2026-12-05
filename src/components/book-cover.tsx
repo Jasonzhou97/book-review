@@ -2,15 +2,20 @@ import { cn } from "@/lib/utils";
 
 // A deterministic warm gradient derived from the title, used when a book has
 // no cover image so the library still looks intentional and colorful.
-const GRADIENTS = [
-  "from-orange-400/80 to-rose-500/80",
-  "from-amber-400/80 to-orange-600/80",
-  "from-sky-400/80 to-indigo-500/80",
-  "from-emerald-400/80 to-teal-600/80",
-  "from-violet-400/80 to-fuchsia-600/80",
-  "from-rose-400/80 to-pink-600/80",
-  "from-cyan-400/80 to-blue-600/80",
-  "from-lime-400/80 to-green-600/80",
+//
+// Applied as an inline `background-image` rather than Tailwind `from-*/to-*`
+// classes: those rely on a chain of CSS custom properties that some browsers
+// and dark-mode extensions drop, leaving a blank tile with the title floating
+// on the card background.
+const GRADIENTS: [string, string][] = [
+  ["#fb923c", "#f43f5e"], // orange → rose
+  ["#fbbf24", "#ea580c"], // amber → orange
+  ["#38bdf8", "#6366f1"], // sky → indigo
+  ["#34d399", "#0d9488"], // emerald → teal
+  ["#a78bfa", "#c026d3"], // violet → fuchsia
+  ["#fb7185", "#db2777"], // rose → pink
+  ["#22d3ee", "#2563eb"], // cyan → blue
+  ["#a3e635", "#16a34a"], // lime → green
 ];
 
 function hash(s: string): number {
@@ -24,11 +29,14 @@ export function BookCover({
   author,
   cover,
   className,
+  compact = false,
 }: {
   title: string;
   author?: string;
   cover?: string;
   className?: string;
+  /** Small thumbnails: show a single initial instead of title + author. */
+  compact?: boolean;
 }) {
   if (cover) {
     // eslint-disable-next-line @next/next/no-img-element
@@ -41,19 +49,39 @@ export function BookCover({
     );
   }
 
-  const gradient = GRADIENTS[hash(title) % GRADIENTS.length];
+  const [from, to] = GRADIENTS[hash(title) % GRADIENTS.length];
+  const style = {
+    backgroundColor: to,
+    backgroundImage: `linear-gradient(to bottom right, ${from}, ${to})`,
+  };
+
+  if (compact) {
+    return (
+      <div
+        aria-hidden
+        style={style}
+        className={cn(
+          "flex h-full w-full items-center justify-center font-serif text-lg font-semibold text-white/95",
+          className,
+        )}
+      >
+        {title.trim().charAt(0).toUpperCase() || "?"}
+      </div>
+    );
+  }
+
   return (
     <div
+      style={style}
       className={cn(
-        "flex h-full w-full flex-col justify-between bg-gradient-to-br p-3 text-white",
-        gradient,
+        "flex h-full w-full flex-col justify-between gap-2 p-3 text-white",
         className,
       )}
     >
-      <span className="text-[10px] font-semibold uppercase tracking-widest opacity-80">
-        {author || " "}
+      <span className="line-clamp-2 break-words text-[10px] font-semibold uppercase tracking-widest opacity-90">
+        {author || " "}
       </span>
-      <span className="line-clamp-4 font-serif text-[15px] font-semibold leading-tight drop-shadow-sm">
+      <span className="line-clamp-5 break-words font-serif text-[15px] font-semibold leading-tight drop-shadow-sm">
         {title}
       </span>
     </div>
