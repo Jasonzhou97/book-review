@@ -22,7 +22,7 @@ function read(name: string): string | undefined {
 
 export const env = {
   // --- Claude AI assist ---------------------------------------------------
-  /** Secret. Required for the AI assist feature. */
+  /** Secret. Optional: without it the SDK uses an `ant auth login` sign-in. */
   get anthropicApiKey() {
     return read("ANTHROPIC_API_KEY");
   },

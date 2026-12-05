@@ -4,9 +4,12 @@ import { env } from "@/lib/env";
 
 /**
  * The AI assistant runs entirely on the user's own machine and calls the Claude
- * API directly. Configure it by putting your key in `.env.local`:
+ * API directly. Credentials, in order:
  *
- *   ANTHROPIC_API_KEY=sk-ant-...
+ *   1. ANTHROPIC_API_KEY in `.env.local`, if set;
+ *   2. otherwise whatever the SDK resolves on its own, e.g. a browser sign-in
+ *      made with `ant auth login` (no key needed).
+ *
  *   ANTHROPIC_MODEL=claude-opus-4-8   # optional; defaults to Opus 4.8
  *
  * Nothing is stored or sent anywhere except Anthropic's API for the single call.
@@ -14,7 +17,7 @@ import { env } from "@/lib/env";
  */
 
 const MISSING_KEY_MESSAGE =
-  "No Claude API key found. Add ANTHROPIC_API_KEY to a .env.local file in the project root, then restart the app.";
+  "No Claude credentials found. Run `ant auth login`, or add ANTHROPIC_API_KEY to a .env.local file in the project root, then restart the app.";
 
 export type AiMode = "improve" | "summarize";
 export type AiScope = "chapter" | "book";
@@ -86,13 +89,11 @@ export async function runAiAssist(input: AiInput): Promise<AiResult> {
     return { ok: false, error: "There's nothing written here yet to work on." };
   }
 
-  const apiKey = env.anthropicApiKey;
-  if (!apiKey) {
-    return { ok: false, error: MISSING_KEY_MESSAGE };
-  }
-
   try {
-    const client = new Anthropic({ apiKey });
+    // An explicit key wins; without one, the SDK falls back to its own
+    // credential chain (ANTHROPIC_AUTH_TOKEN, an `ant auth login` profile…).
+    const apiKey = env.anthropicApiKey;
+    const client = apiKey ? new Anthropic({ apiKey }) : new Anthropic();
     const response = await client.messages.create({
       model: env.anthropicModel,
       max_tokens: 8000,
@@ -126,7 +127,7 @@ export async function runAiAssist(input: AiInput): Promise<AiResult> {
 
 function describeError(err: unknown): string {
   if (err instanceof Anthropic.AuthenticationError) {
-    return "Claude couldn't authenticate. Add ANTHROPIC_API_KEY to a .env.local file in the project root, then restart the app.";
+    return "Claude rejected the credentials. Check ANTHROPIC_API_KEY in .env.local (or run `ant auth login` again), then restart the app.";
   }
   if (err instanceof Anthropic.RateLimitError) {
     return "Rate limited by the Claude API — wait a moment and try again.";
@@ -138,7 +139,7 @@ function describeError(err: unknown): string {
     return `Claude API error: ${err.message}`;
   }
   const msg = err instanceof Error ? err.message : String(err);
-  if (/api[_-]?key|ANTHROPIC_API_KEY|authentication/i.test(msg)) {
+  if (/api[_-]?key|ANTHROPIC_API_KEY|authentication|credential/i.test(msg)) {
     return MISSING_KEY_MESSAGE;
   }
   return `Something went wrong: ${msg}`;
