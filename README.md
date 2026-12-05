@@ -69,6 +69,25 @@ tags: [churchill, formative years]
 - **Sync to Google Drive** (optional) — a per-book button that saves the review as a **formatted Google Doc** (headings, bold, bullet lists — not raw Markdown) in a folder in your own Drive; re-syncing overwrites the same doc instead of duplicating it. Requires a one-time Google OAuth setup — see below.
 - **Light & dark mode**, responsive, keyboard-friendly, distraction-free.
 
+## Configuration
+
+All configuration and secrets come from environment variables. Nothing sensitive is in the source code. Next.js loads `.env.local` automatically.
+
+```bash
+cp .env.local.example .env.local   # then fill in the values you need
+```
+
+| Variable | Required for | Secret? | Default |
+| --- | --- | --- | --- |
+| `ANTHROPIC_API_KEY` | AI assist | **yes** | none |
+| `ANTHROPIC_MODEL` | AI assist | no | `claude-opus-4-8` |
+| `GOOGLE_CLIENT_ID` | Drive sync | no | none |
+| `GOOGLE_CLIENT_SECRET` | Drive sync | **yes** | none |
+| `GOOGLE_REDIRECT_URI` | Drive sync | no | `http://localhost:3000/api/google/callback` |
+| `GOOGLE_DRIVE_FOLDER` | Drive sync | no | `Second Shelf Book Reviews` |
+
+Every variable is read in one place, [`src/lib/env.ts`](src/lib/env.ts). That module is server-only, so secrets can never end up in the browser bundle. `.env*` files (except the example), `.google-drive.json` and `books/` are gitignored. Both features are optional: the app works fully without any of them.
+
 ## AI assist (optional)
 
 The ✨ **AI assist** buttons call the Claude API directly from your machine. To enable them:
@@ -86,7 +105,7 @@ The per-book ☁️ **Drive** button saves a book's review as a **formatted Goog
 One-time setup:
 
 1. In the [Google Cloud Console](https://console.cloud.google.com/apis/library/drive.googleapis.com), create a project and **enable the Google Drive API**.
-2. Under **Credentials → Create credentials → OAuth client ID**, pick **Web application** and add the redirect URI `http://localhost:3000/api/google/callback`.
+2. Under **Credentials → Create credentials → OAuth client ID**, pick **Web application** and add the redirect URI `http://localhost:3000/api/google/callback` (or your `GOOGLE_REDIRECT_URI`).
 3. Put the client ID and secret in `.env.local`:
    ```
    GOOGLE_CLIENT_ID=...

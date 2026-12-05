@@ -118,7 +118,13 @@ export function GoogleSyncButton({ slug }: { slug: string }) {
         }}
       >
         <Cloud className="h-4 w-4" />
-        {connected ? "Sync to Drive" : "Drive"}
+        {connected ? (
+          <span>
+            <span className="hidden sm:inline">Sync to </span>Drive
+          </span>
+        ) : (
+          "Drive"
+        )}
         {connected && (
           <span className="ml-0.5 h-1.5 w-1.5 rounded-full bg-emerald-500" />
         )}
@@ -131,7 +137,7 @@ export function GoogleSyncButton({ slug }: { slug: string }) {
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: -4 }}
             transition={{ duration: 0.12 }}
-            className="absolute right-0 z-30 mt-1 w-72 overflow-hidden rounded-xl border border-border bg-card p-3 shadow-lift"
+            className="absolute right-0 z-30 mt-1 w-72 max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-border bg-card p-3 shadow-lift"
           >
             {!connected ? (
               <div className="space-y-3">
@@ -235,17 +241,26 @@ export function GoogleSyncButton({ slug }: { slug: string }) {
         )}
       </AnimatePresence>
 
-      <SetupModal open={setupOpen} onClose={() => setSetupOpen(false)} />
+      <SetupModal
+        open={setupOpen}
+        onClose={() => setSetupOpen(false)}
+        redirectUri={status?.redirectUri}
+      />
     </div>
   );
 }
 
+const DEFAULT_REDIRECT_URI = "http://localhost:3000/api/google/callback";
+
 function SetupModal({
   open,
   onClose,
+  redirectUri,
 }: {
   open: boolean;
   onClose: () => void;
+  /** From the server's GOOGLE_REDIRECT_URI; falls back to the local default. */
+  redirectUri?: string;
 }) {
   return (
     <Modal
@@ -271,7 +286,7 @@ function SetupModal({
           Under <strong>Credentials → Create credentials → OAuth client ID</strong>,
           choose <strong>Web application</strong> and add this redirect URI:
           <code className="mt-1 block rounded-md bg-muted px-2 py-1 text-xs">
-            http://localhost:3000/api/google/callback
+            {redirectUri || DEFAULT_REDIRECT_URI}
           </code>
         </Step>
         <Step n={3}>

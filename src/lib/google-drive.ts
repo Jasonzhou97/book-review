@@ -2,6 +2,7 @@ import "server-only";
 import fs from "fs/promises";
 import path from "path";
 import { google } from "googleapis";
+import { env } from "@/lib/env";
 
 // Derive the client type from the google namespace itself. Importing OAuthClient
 // directly from "google-auth-library" resolves to a different nominal copy than
@@ -21,12 +22,14 @@ type OAuthClient = InstanceType<typeof google.auth.OAuth2>;
  * Drive API, and put the credentials in `.env.local`:
  *   GOOGLE_CLIENT_ID=...
  *   GOOGLE_CLIENT_SECRET=...
- * Register the redirect URI http://localhost:3000/api/google/callback.
+ * Register the redirect URI http://localhost:3000/api/google/callback (or
+ * whatever GOOGLE_REDIRECT_URI is set to). All config is read via `@/lib/env`.
  */
 
 const SCOPE = "https://www.googleapis.com/auth/drive.file";
+// Local, gitignored store for the OAuth refresh token. Never commit it.
 const TOKEN_PATH = path.join(process.cwd(), ".google-drive.json");
-const FOLDER_NAME = process.env.GOOGLE_DRIVE_FOLDER || "Second Shelf Book Reviews";
+const FOLDER_NAME = env.googleDriveFolder;
 
 interface TokenStore {
   refreshToken: string;
@@ -36,23 +39,14 @@ interface TokenStore {
 }
 
 export function isConfigured(): boolean {
-  return Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
-  );
-}
-
-function redirectUri(): string {
-  return (
-    process.env.GOOGLE_REDIRECT_URI ||
-    "http://localhost:3000/api/google/callback"
-  );
+  return Boolean(env.googleClientId && env.googleClientSecret);
 }
 
 function baseClient(): OAuthClient {
   return new google.auth.OAuth2(
-    process.env.GOOGLE_CLIENT_ID,
-    process.env.GOOGLE_CLIENT_SECRET,
-    redirectUri(),
+    env.googleClientId,
+    env.googleClientSecret,
+    env.googleRedirectUri,
   );
 }
 
@@ -79,6 +73,8 @@ export interface DriveStatus {
   connected: boolean;
   email?: string;
   folderName: string;
+  /** Not secret: shown in the setup instructions so they match the config. */
+  redirectUri: string;
 }
 
 export async function getStatus(): Promise<DriveStatus> {
@@ -88,6 +84,7 @@ export async function getStatus(): Promise<DriveStatus> {
     connected: store !== null,
     email: store?.connectedEmail,
     folderName: store?.folderName || FOLDER_NAME,
+    redirectUri: env.googleRedirectUri,
   };
 }
 

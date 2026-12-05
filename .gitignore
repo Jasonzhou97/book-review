@@ -5,6 +5,14 @@
 next-env.d.ts
 *.tsbuildinfo
 .DS_Store
+
+# Secrets and local config: never commit
 .env*
-/books
+!.env.local.example
 .google-drive.json
+
+# Personal reviews stay local
+/books
+
+# Stale nested copy of the repo (its own .git still holds old history)
+/book-review/

@@ -1,5 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { env } from "@/lib/env";
 
 /**
  * The AI assistant runs entirely on the user's own machine and calls the Claude
@@ -9,8 +10,11 @@ import Anthropic from "@anthropic-ai/sdk";
  *   ANTHROPIC_MODEL=claude-opus-4-8   # optional; defaults to Opus 4.8
  *
  * Nothing is stored or sent anywhere except Anthropic's API for the single call.
+ * All configuration is read through `@/lib/env`.
  */
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-opus-4-8";
+
+const MISSING_KEY_MESSAGE =
+  "No Claude API key found. Add ANTHROPIC_API_KEY to a .env.local file in the project root, then restart the app.";
 
 export type AiMode = "improve" | "summarize";
 export type AiScope = "chapter" | "book";
@@ -82,10 +86,15 @@ export async function runAiAssist(input: AiInput): Promise<AiResult> {
     return { ok: false, error: "There's nothing written here yet to work on." };
   }
 
+  const apiKey = env.anthropicApiKey;
+  if (!apiKey) {
+    return { ok: false, error: MISSING_KEY_MESSAGE };
+  }
+
   try {
-    const client = new Anthropic();
+    const client = new Anthropic({ apiKey });
     const response = await client.messages.create({
-      model: MODEL,
+      model: env.anthropicModel,
       max_tokens: 8000,
       thinking: { type: "adaptive" },
       output_config: { effort: "medium" },
@@ -130,7 +139,7 @@ function describeError(err: unknown): string {
   }
   const msg = err instanceof Error ? err.message : String(err);
   if (/api[_-]?key|ANTHROPIC_API_KEY|authentication/i.test(msg)) {
-    return "No Claude API key found. Add ANTHROPIC_API_KEY to a .env.local file in the project root, then restart the app.";
+    return MISSING_KEY_MESSAGE;
   }
   return `Something went wrong: ${msg}`;
 }
